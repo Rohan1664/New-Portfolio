@@ -30,7 +30,7 @@ export default function AdminLayout({ children }) {
   return (
     <>
       <AnimatedBackground />
-      <Navbar />
+      {/* <Navbar /> */}
 
       <div className="min-h-screen relative">
 

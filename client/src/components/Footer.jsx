@@ -3,166 +3,270 @@ import { useContext } from "react";
 
 import { ProfileContext } from "../context/ProfileContext";
 
-// Icons
 import {
   Mail,
   Phone,
-  ArrowUpRight
+  ArrowUpRight,
 } from "lucide-react";
 
 import {
   FaGithub,
-  FaLinkedin
+  FaLinkedin,
 } from "react-icons/fa";
 
 export default function Footer() {
   const { profile } = useContext(ProfileContext);
 
+  const name = profile?.name || "Your Name";
+
+  const bio =
+    typeof profile?.bio === "string" && profile.bio.trim()
+      ? profile.bio.trim()
+      : "Full-Stack Developer building modern, scalable and thoughtful web experiences.";
+
   return (
-    <footer className="bg-transparent text-gray-300 ">
+    <footer className="relative bg-transparent text-white">
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      {/* TOP DIVIDER */}
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="border-t border-white/[0.08]" />
+      </div>
 
-        {/* MAIN GRID */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+
+        {/* ================= MAIN ================= */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_0.8fr_1fr] gap-12 lg:gap-16 py-14 sm:py-16">
 
           {/* ================= BRAND ================= */}
-          <div className="space-y-4 text-center sm:text-left">
+          <div>
 
-            <h2 className="text-2xl sm:text-3xl font-bold text-white break-words">
-              {profile?.name || "Your Name"}
+            <div className="flex items-center gap-3 mb-5">
+              <span className="w-7 h-px bg-blue-500" />
+
+              <span className="text-[9px] uppercase tracking-[0.3em] text-gray-600">
+                Portfolio
+              </span>
+            </div>
+
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.04em] break-words">
+              {name}
             </h2>
 
-            <p className="text-sm sm:text-base text-gray-400 leading-relaxed">
-              {profile?.bio ||
-                "MERN Stack Developer building modern, scalable and responsive web applications."}
+            <p className="mt-4 max-w-md text-sm text-gray-500 leading-7">
+              {bio}
             </p>
 
-            {/* SOCIAL ICONS */}
-            <div className="flex items-center justify-center sm:justify-start gap-4 pt-2">
+            {/* SOCIAL */}
+            {(profile?.github || profile?.linkedin) && (
+              <div className="flex items-center gap-2 mt-7">
 
-              {profile?.github && (
-                <a
-                  href={profile.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-10 h-10 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center transition"
-                >
-                  <FaGithub size={18} />
-                </a>
-              )}
+                {profile?.github && (
+                  <a
+                    href={profile.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="GitHub"
+                    className="group relative w-10 h-10 border border-white/[0.08] bg-white/[0.015] flex items-center justify-center text-gray-500 hover:text-white hover:border-white/[0.18] hover:bg-white/[0.03] transition-all duration-300"
+                  >
+                    <FaGithub size={16} />
 
-              {profile?.linkedin && (
-                <a
-                  href={profile.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-10 h-10 rounded-full bg-gray-800 hover:bg-blue-600 flex items-center justify-center transition"
-                >
-                  <FaLinkedin size={18} />
-                </a>
-              )}
+                    <ArrowUpRight
+                      size={8}
+                      className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                    />
+                  </a>
+                )}
 
-            </div>
+                {profile?.linkedin && (
+                  <a
+                    href={profile.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="LinkedIn"
+                    className="group relative w-10 h-10 border border-white/[0.08] bg-white/[0.015] flex items-center justify-center text-gray-500 hover:text-blue-400 hover:border-blue-500/20 hover:bg-blue-500/[0.02] transition-all duration-300"
+                  >
+                    <FaLinkedin size={16} />
+
+                    <ArrowUpRight
+                      size={8}
+                      className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                    />
+                  </a>
+                )}
+
+              </div>
+            )}
 
           </div>
 
-          {/* ================= QUICK LINKS ================= */}
-          <div className="text-center sm:text-left">
+          {/* ================= NAVIGATION ================= */}
+          <div>
 
-            <h3 className="text-white text-lg font-semibold mb-4">
-              Quick Links
-            </h3>
+            <p className="text-[9px] uppercase tracking-[0.25em] text-gray-600 mb-6">
+              Navigate
+            </p>
 
-            <div className="flex flex-col gap-3 text-sm sm:text-base">
+            <nav className="flex flex-col">
 
               <Link
                 to="/"
-                className="hover:text-white transition flex items-center justify-center sm:justify-start gap-2"
+                className="group flex items-center justify-between py-2.5 border-b border-white/[0.05] text-sm text-gray-500 hover:text-white transition-colors"
               >
-                Home <ArrowUpRight size={14} />
+                <span>Home</span>
+
+                <ArrowUpRight
+                  size={13}
+                  className="text-gray-700 group-hover:text-blue-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                />
               </Link>
 
               <Link
                 to="/about"
-                className="hover:text-white transition flex items-center justify-center sm:justify-start gap-2"
+                className="group flex items-center justify-between py-2.5 border-b border-white/[0.05] text-sm text-gray-500 hover:text-white transition-colors"
               >
-                About <ArrowUpRight size={14} />
+                <span>About</span>
+
+                <ArrowUpRight
+                  size={13}
+                  className="text-gray-700 group-hover:text-blue-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                />
               </Link>
 
               <Link
                 to="/projects"
-                className="hover:text-white transition flex items-center justify-center sm:justify-start gap-2"
+                className="group flex items-center justify-between py-2.5 border-b border-white/[0.05] text-sm text-gray-500 hover:text-white transition-colors"
               >
-                Projects <ArrowUpRight size={14} />
+                <span>Projects</span>
+
+                <ArrowUpRight
+                  size={13}
+                  className="text-gray-700 group-hover:text-blue-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                />
               </Link>
 
               <Link
                 to="/skills"
-                className="hover:text-white transition flex items-center justify-center sm:justify-start gap-2"
+                className="group flex items-center justify-between py-2.5 border-b border-white/[0.05] text-sm text-gray-500 hover:text-white transition-colors"
               >
-                Skills <ArrowUpRight size={14} />
+                <span>Skills</span>
+
+                <ArrowUpRight
+                  size={13}
+                  className="text-gray-700 group-hover:text-blue-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                />
               </Link>
 
               <Link
                 to="/contact"
-                className="hover:text-white transition flex items-center justify-center sm:justify-start gap-2"
+                className="group flex items-center justify-between py-2.5 text-sm text-gray-500 hover:text-white transition-colors"
               >
-                Contact <ArrowUpRight size={14} />
+                <span>Contact</span>
+
+                <ArrowUpRight
+                  size={13}
+                  className="text-gray-700 group-hover:text-blue-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                />
               </Link>
 
-            </div>
+            </nav>
 
           </div>
 
           {/* ================= CONTACT ================= */}
-          <div className="text-center sm:text-left">
+          <div>
 
-            <h3 className="text-white text-lg font-semibold mb-4">
-              Contact
-            </h3>
+            <p className="text-[9px] uppercase tracking-[0.25em] text-gray-600 mb-6">
+              Get in touch
+            </p>
 
-            <div className="flex flex-col gap-4 text-sm sm:text-base">
+            <div className="space-y-3">
 
               {profile?.email && (
                 <a
                   href={`mailto:${profile.email}`}
-                  className="flex items-center justify-center sm:justify-start gap-3 hover:text-white transition break-all"
+                  className="group flex items-start gap-3"
                 >
-                  <Mail size={18} className="text-blue-400 shrink-0" />
-                  <span>{profile.email}</span>
+                  <div className="w-8 h-8 border border-white/[0.08] flex items-center justify-center shrink-0">
+                    <Mail
+                      size={14}
+                      className="text-gray-600 group-hover:text-blue-400 transition-colors"
+                    />
+                  </div>
+
+                  <div className="min-w-0 pt-0.5">
+                    <p className="text-[8px] uppercase tracking-[0.2em] text-gray-700 mb-1">
+                      Email
+                    </p>
+
+                    <p className="text-xs sm:text-sm text-gray-500 group-hover:text-white break-all transition-colors">
+                      {profile.email}
+                    </p>
+                  </div>
                 </a>
               )}
 
               {profile?.mobile && (
                 <a
                   href={`tel:${profile.mobile}`}
-                  className="flex items-center justify-center sm:justify-start gap-3 hover:text-white transition"
+                  className="group flex items-start gap-3"
                 >
-                  <Phone size={18} className="text-green-400 shrink-0" />
-                  <span>{profile.mobile}</span>
+                  <div className="w-8 h-8 border border-white/[0.08] flex items-center justify-center shrink-0">
+                    <Phone
+                      size={14}
+                      className="text-gray-600 group-hover:text-blue-400 transition-colors"
+                    />
+                  </div>
+
+                  <div className="pt-0.5">
+                    <p className="text-[8px] uppercase tracking-[0.2em] text-gray-700 mb-1">
+                      Phone
+                    </p>
+
+                    <p className="text-xs sm:text-sm text-gray-500 group-hover:text-white transition-colors">
+                      {profile.mobile}
+                    </p>
+                  </div>
                 </a>
               )}
 
             </div>
+
+            {/* CONTACT CTA */}
+            <Link
+              to="/contact"
+              className="group inline-flex items-center gap-2 mt-7 text-xs uppercase tracking-[0.15em] text-gray-500 hover:text-white transition-colors"
+            >
+              Start a conversation
+
+              <ArrowUpRight
+                size={13}
+                className="text-blue-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+              />
+            </Link>
 
           </div>
 
         </div>
 
         {/* ================= BOTTOM ================= */}
-        <div className="border-t border-gray-800 mt-10 pt-6 text-center text-xs sm:text-sm text-gray-500 leading-relaxed">
+        <div className="border-t border-white/[0.06] py-5">
 
-          © {new Date().getFullYear()}{" "}
-          <span className="text-gray-300 font-medium">
-            {profile?.name || "Portfolio"}
-          </span>
-          . All rights reserved.
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+
+            <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.18em] text-gray-700 text-center sm:text-left">
+              © {new Date().getFullYear()} {name}. All rights reserved.
+            </p>
+
+            <div className="flex items-center gap-2 text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-gray-700">
+              <span className="w-1 h-1 rounded-full bg-blue-500" />
+              <span>Built with purpose</span>
+            </div>
+
+          </div>
 
         </div>
 
       </div>
-
     </footer>
   );
 }

@@ -1,6 +1,13 @@
 import { Link } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
-import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
+
+import {
+  FaGithub,
+  FaLinkedin,
+  FaEnvelope,
+  FaArrowUpRightFromSquare,
+} from "react-icons/fa6";
+
 import { Helmet } from "react-helmet-async";
 import { ProfileContext } from "../context/ProfileContext";
 
@@ -23,31 +30,47 @@ export default function Home() {
   const [blockSize, setBlockSize] = useState(10);
   const [loading, setLoading] = useState(true);
 
-  // ---------------- RESPONSIVE BLOCK SIZE ----------------
+  // =========================================================
+  // RESPONSIVE BLOCK SIZE
+  // =========================================================
   useEffect(() => {
     const updateSize = () => {
       const w = window.innerWidth;
 
-      if (w < 480) setBlockSize(5);        // mobile
-      else if (w < 768) setBlockSize(7);   // tablet
-      else if (w < 1024) setBlockSize(9);  // small desktop
-      else setBlockSize(11);               // large screen
+      if (w < 480) {
+        setBlockSize(5);
+      } else if (w < 768) {
+        setBlockSize(7);
+      } else if (w < 1024) {
+        setBlockSize(9);
+      } else {
+        setBlockSize(11);
+      }
     };
 
     updateSize();
+
     window.addEventListener("resize", updateSize);
 
-    return () => window.removeEventListener("resize", updateSize);
+    return () => {
+      window.removeEventListener("resize", updateSize);
+    };
   }, []);
 
-  // ---------------- FETCH DATA ----------------
+  // =========================================================
+  // FETCH GITHUB DATA
+  // =========================================================
   useEffect(() => {
     const fetchGitHubData = async () => {
       try {
         setLoading(true);
 
-        const res = await fetch(`https://api.github.com/users/${username}`);
+        const res = await fetch(
+          `https://api.github.com/users/${username}`
+        );
+
         const data = await res.json();
+
         setRepos(data?.public_repos ?? 0);
 
         const contribRes = await fetch(
@@ -55,6 +78,7 @@ export default function Home() {
         );
 
         const contribJson = await contribRes.json();
+
         const contributions = contribJson?.contributions ?? [];
 
         setAllContributions(contributions);
@@ -69,11 +93,12 @@ export default function Home() {
 
         setYears(yearList);
 
-        const defaultYear = yearList[0] || new Date().getUTCFullYear();
+        const defaultYear =
+          yearList[0] || new Date().getUTCFullYear();
 
         setSelectedYear(defaultYear);
-        applyYearData(defaultYear, contributions);
 
+        applyYearData(defaultYear, contributions);
       } catch (err) {
         console.log(err);
       } finally {
@@ -84,50 +109,80 @@ export default function Home() {
     fetchGitHubData();
   }, []);
 
-  // ---------------- APPLY FILTER ----------------
+  // =========================================================
+  // APPLY YEAR FILTER
+  // =========================================================
   const applyYearData = (year, data = allContributions) => {
     const filtered = data.filter(
-      (item) => new Date(item.date).getUTCFullYear() === year
+      (item) =>
+        new Date(item.date).getUTCFullYear() === year
     );
 
     setContribData(filtered);
 
     setThisYearContrib(
-      filtered.reduce((s, i) => s + (i.count || 0), 0)
+      filtered.reduce(
+        (sum, item) => sum + (item.count || 0),
+        0
+      )
     );
 
     setTotalContrib(
-      data.reduce((s, i) => s + (i.count || 0), 0)
+      data.reduce(
+        (sum, item) => sum + (item.count || 0),
+        0
+      )
     );
   };
 
+  // =========================================================
+  // YEAR CHANGE
+  // =========================================================
   const handleYearChange = (year) => {
     setSelectedYear(year);
+
     applyYearData(year, allContributions);
+
     setYearOpen(false);
   };
 
+  // =========================================================
+  // SAFE PROFILE VALUES
+  // =========================================================
+  const profileName =
+    profile?.name || "Rohan Fasate";
+
+  const profileBio =
+    profile?.bio ||
+    "I build modern, scalable and high-performance web applications using React.js, Node.js, Express.js and MongoDB. Passionate about creating beautiful user experiences and solving real-world problems through code.";
+
+  const profileTitle =
+    profile?.title || "Full Stack Developer";
+
   return (
     <>
-
+      {/* =====================================================
+          SEO
+      ===================================================== */}
       <Helmet>
+
         <title>
           {profile?.name
-            ? `${profile.name} | MERN Stack Developer Portfolio | React & Node.js Developer`
-            : "Rohan Fasate | MERN Stack Developer Portfolio | React & Node.js Developer"}
+            ? `${profile.name} | Full Stack Developer Portfolio`
+            : "Rohan Fasate | Full Stack Developer Portfolio"}
         </title>
 
         <meta
           name="description"
           content={
             profile?.bio ||
-            "Rohan Fasate is a Full Stack MERN Developer specializing in React.js, Node.js, Express.js, MongoDB, scalable web applications, REST APIs, and modern user experiences."
+            "Rohan Fasate is a Full Stack Developer specializing in React.js, Node.js, Express.js, MongoDB, scalable web applications, REST APIs, and modern user experiences."
           }
         />
 
         <meta
           name="keywords"
-          content="Rohan Fasate, Rohan, Fasate, Rohan Developer, MERN Developer, Full Stack Developer, React Developer, Node.js Developer, MongoDB Developer, JavaScript Developer, Portfolio"
+          content="Rohan Fasate, Rohan, Fasate, Full Stack Developer, React Developer, Node.js Developer, MongoDB Developer, JavaScript Developer, Portfolio"
         />
 
         <meta
@@ -135,21 +190,28 @@ export default function Home() {
           content={profile?.name || "Rohan Fasate"}
         />
 
-        <meta name="robots" content="index, follow" />
+        <meta
+          name="robots"
+          content="index, follow"
+        />
 
-        <link rel="canonical" href="https://rohan.nishantp.me/" />
+        <link
+          rel="canonical"
+          href="https://rohan.nishantp.me/"
+        />
 
         {/* Open Graph */}
+
         <meta
           property="og:title"
-          content={`${profile?.name || "Rohan Fasate"} | MERN Stack Developer`}
+          content={`${profile?.name || "Rohan Fasate"} | Full Stack Developer`}
         />
 
         <meta
           property="og:description"
           content={
             profile?.bio ||
-            "Rohan Fasate - Full Stack MERN Developer building scalable web applications using React.js, Node.js and MongoDB."
+            "Rohan Fasate - Full Stack Developer building scalable web applications using modern technologies."
           }
         />
 
@@ -158,22 +220,33 @@ export default function Home() {
           content="https://rohan.nishantp.me/og-image.avif"
         />
 
-        <meta property="og:url" content="https://rohan.nishantp.me/" />
-        <meta property="og:type" content="website" />
+        <meta
+          property="og:url"
+          content="https://rohan.nishantp.me/"
+        />
+
+        <meta
+          property="og:type"
+          content="website"
+        />
 
         {/* Twitter */}
-        <meta name="twitter:card" content="summary_large_image" />
+
+        <meta
+          name="twitter:card"
+          content="summary_large_image"
+        />
 
         <meta
           name="twitter:title"
-          content={`${profile?.name || "Rohan Fasate"} | MERN Stack Developer`}
+          content={`${profile?.name || "Rohan Fasate"} | Full Stack Developer`}
         />
 
         <meta
           name="twitter:description"
           content={
             profile?.bio ||
-            "Full Stack MERN Developer specializing in React.js, Node.js, Express.js and MongoDB."
+            "Full Stack Developer specializing in React.js, Node.js, Express.js and MongoDB."
           }
         />
 
@@ -183,290 +256,697 @@ export default function Home() {
         />
 
         {/* Person Schema */}
+
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Person",
             name: "Rohan Fasate",
             alternateName: ["Rohan", "Fasate"],
-            jobTitle: "Full Stack MERN Developer",
+            jobTitle: "Full Stack Developer",
             description:
-              "Full Stack MERN Developer specializing in React.js, Node.js, Express.js and MongoDB.",
+              "Full Stack Developer specializing in React.js, Node.js, Express.js and MongoDB.",
             url: "https://rohan.nishantp.me/",
-            image: "https://rohan.nishantp.me/Rohanfasate.avif",
+            image:
+              "https://rohan.nishantp.me/Rohanfasate.avif",
             sameAs: [
               profile?.github,
               profile?.linkedin,
             ].filter(Boolean),
           })}
         </script>
+
       </Helmet>
+
+
+      {/* =====================================================
+          BACKGROUND
+      ===================================================== */}
       <AnimatedBackground />
 
-      <div className="relative z-10">
-        {/* HERO SECTION */}
-        <section className="min-h-[80vh] bg-transparent text-white flex items-center pt-20 lg:pt-24 pb-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-16 items-center">
 
-            {/* LEFT CONTENT */}
-            <div className="text-center md:text-left order-2 md:order-1">
+      {/* =====================================================
+          MAIN
+      ===================================================== */}
+      <main className="relative z-10 overflow-hidden bg-[#070809] text-[#F5F7FA]">
 
-              <p className="text-blue-400 font-semibold tracking-widest text-sm uppercase">
-                Welcome To My Portfolio
-              </p>
 
-              <h1 className="mt-3 text-4xl sm:text-5xl lg:text-7xl font-bold leading-tight">
-                Hi, I'm{" "}
-                <span className="text-blue-500">
-                  {profile?.name || "Rohan Fasate"}
-                </span>{" "}
-                👋
-              </h1>
+        {/* =====================================================
+            HERO
+        ===================================================== */}
+        <section className="relative min-h-[calc(100svh-80px)] lg:min-h-screen flex items-center pt-20 pb-24 lg:pt-24 lg:pb-16">
 
-              <h2 className="mt-4 text-lg sm:text-xl lg:text-2xl text-gray-300 font-medium">
-                {profile?.title || "MERN Stack Developer"}
-              </h2>
+          {/* Subtle Grid */}
 
-              <p className="mt-6 text-gray-400 text-base lg:text-lg leading-relaxed max-w-2xl mx-auto md:mx-0">
-                {profile?.bio ||
-                  "I build modern, scalable and high-performance web applications using React.js, Node.js, Express.js and MongoDB. Passionate about creating beautiful user experiences and solving real-world problems through code."}
-              </p>
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.035]"
+            style={{
+              backgroundImage:
+                "linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px)",
+              backgroundSize: "70px 70px",
+            }}
+          />
 
-              {/* TECH STACK */}
-              <div className="flex flex-wrap gap-3 mt-8 justify-center md:justify-start">
 
-                <span className="px-4 py-2 bg-blue-500/10 border border-blue-500/30 rounded-full text-sm">
-                  React.js
-                </span>
+          {/* Accent Glow */}
 
-                <span className="px-4 py-2 bg-green-500/10 border border-green-500/30 rounded-full text-sm">
-                  Node.js
-                </span>
+          <div className="pointer-events-none absolute left-1/2 top-1/4 h-[450px] w-[450px] -translate-x-1/2 rounded-full bg-[#5B7CFF]/[0.07] blur-[140px] sm:h-[500px] sm:w-[500px]" />
 
-                <span className="px-4 py-2 bg-yellow-500/10 border border-yellow-500/30 rounded-full text-sm">
-                  JavaScript
-                </span>
 
-                <span className="px-4 py-2 bg-purple-500/10 border border-purple-500/30 rounded-full text-sm">
-                  MongoDB
-                </span>
+          {/* HERO CONTAINER */}
+
+          <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+
+
+            {/* =================================================
+                HERO GRID
+            ================================================= */}
+
+            <div className="grid items-center gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
+
+
+              {/* =================================================
+                  PROFILE IMAGE
+
+                  MOBILE → FIRST
+                  DESKTOP → RIGHT
+              ================================================= */}
+
+              <div className="relative flex justify-center lg:order-2 lg:justify-end">
+
+                {/* Outer Glow */}
+
+                <div className="pointer-events-none absolute h-64 w-64 rounded-full bg-[#5B7CFF]/10 blur-[90px] sm:h-80 sm:w-80 lg:h-96 lg:w-96" />
+
+
+                <div className="relative">
+
+
+                  {/* Image Frame */}
+
+                  <div className="relative overflow-hidden rounded-[1.5rem] border border-[#292E35] bg-[#0C0E11] p-1.5 shadow-[0_30px_100px_rgba(0,0,0,0.45)]">
+
+                    <img
+                      src="../Rohanfasate.jpeg"
+                      alt={`${profileName} - ${profileTitle}`}
+                      className="relative h-64 w-64 rounded-[1.15rem] object-cover grayscale-[12%] transition-all duration-700 hover:scale-[1.02] hover:grayscale-0 sm:h-80 sm:w-80 lg:h-96 lg:w-96"
+                    />
+
+                    {/* Image Overlay */}
+
+                    <div className="pointer-events-none absolute inset-1.5 rounded-[1.15rem] bg-gradient-to-t from-black/30 via-transparent to-white/[0.03]" />
+
+                  </div>
+
+
+                  {/* =================================================
+                      FLOATING LABEL
+                  ================================================= */}
+
+                  <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-[#292E35] bg-[#0C0E11]/95 px-4 py-3 shadow-2xl backdrop-blur-xl sm:-left-8 sm:translate-x-0">
+
+                    <p className="text-[8px] uppercase tracking-[0.25em] text-[#6F7782]">
+                      Currently building
+                    </p>
+
+                    <p className="mt-1 text-xs font-medium text-white">
+                      Digital experiences
+                    </p>
+
+                  </div>
+
+
+                  {/* Index */}
+
+                  <div className="absolute -right-2 -top-2 flex h-10 w-10 items-center justify-center rounded-full border border-[#292E35] bg-[#0C0E11] text-[10px] font-medium text-[#6C8CFF] shadow-xl sm:-right-4 sm:-top-4">
+
+                    01
+
+                  </div>
+
+                </div>
 
               </div>
 
-              {/* BUTTONS */}
-              <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
 
-                <Link
-                  to="/projects"
-                  className="bg-blue-500 hover:bg-blue-600 px-8 py-3 rounded-xl font-medium transition duration-300 text-center"
-                >
-                  View Projects
-                </Link>
+              {/* =================================================
+                  CONTENT
 
-                <a
-                  href="/Rohan_Fsate_CV.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="border border-gray-700 hover:bg-gray-800 px-8 py-3 rounded-xl font-medium transition duration-300 text-center"
-                >
-                  Download Resume
-                </a>
+                  MOBILE → SECOND
+                  DESKTOP → LEFT
+              ================================================= */}
 
-              </div>
+              <div className="lg:order-1">
 
-              {/* SOCIAL LINKS */}
-              <div className="flex gap-4 mt-8 justify-center md:justify-start">
 
-                <a
-                  href={profile?.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-3 rounded-xl bg-gray-900 border border-gray-800 hover:border-blue-500 hover:-translate-y-1 transition-all duration-300"
-                >
-                  <FaGithub size={22} />
-                </a>
+                {/* Availability */}
 
-                <a
-                  href={profile?.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-3 rounded-xl bg-gray-900 border border-gray-800 hover:border-blue-500 hover:-translate-y-1 transition-all duration-300"
-                >
-                  <FaLinkedin size={22} />
-                </a>
+                <div className="mb-7 flex items-center gap-3">
 
-                <a
-                  href={`mailto:${profile?.email}`}
-                  className="p-3 rounded-xl bg-gray-900 border border-gray-800 hover:border-blue-500 hover:-translate-y-1 transition-all duration-300"
-                >
-                  <FaEnvelope size={22} />
-                </a>
+                  <span className="relative flex h-2 w-2">
+
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6C8CFF] opacity-50" />
+
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#6C8CFF]" />
+
+                  </span>
+
+                  <span className="text-[9px] font-medium uppercase tracking-[0.24em] text-[#8B929D] sm:text-[10px] sm:tracking-[0.28em]">
+                    Available for opportunities
+                  </span>
+
+                </div>
+
+
+                {/* Developer Label */}
+
+                <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.28em] text-[#6C8CFF] sm:text-xs sm:tracking-[0.3em]">
+                  Full-Stack Developer
+                </p>
+
+
+                {/* Name */}
+
+                <h1 className="max-w-4xl text-[clamp(3.1rem,11vw,8rem)] font-semibold leading-[0.88] tracking-[-0.065em] text-white sm:text-[clamp(3.5rem,9vw,8rem)]">
+
+                  {profileName}
+
+                </h1>
+
+
+                {/* Divider */}
+
+                <div className="mt-7 h-px w-full max-w-xl bg-gradient-to-r from-[#30343A] to-transparent" />
+
+
+                {/* Bio */}
+
+                <p className="mt-6 max-w-2xl text-[14px] leading-7 text-[#8B929D] sm:mt-8 sm:text-base sm:leading-8 lg:text-lg">
+
+                  {profileBio}
+
+                </p>
+
+
+                {/* =================================================
+                    TECH STACK
+                ================================================= */}
+
+                <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[10px] uppercase tracking-[0.15em] text-[#AEB4BE] sm:mt-8 sm:gap-x-5 sm:text-xs sm:tracking-[0.16em]">
+
+                  <span>React.js</span>
+
+                  <span className="text-[#3A3F46]">
+                    /
+                  </span>
+
+                  <span>Node.js</span>
+
+                  <span className="text-[#3A3F46]">
+                    /
+                  </span>
+
+                  <span>JavaScript</span>
+
+                  <span className="text-[#3A3F46]">
+                    /
+                  </span>
+
+                  <span>MongoDB</span>
+
+                </div>
+
+
+                {/* =================================================
+                    ACTIONS
+                ================================================= */}
+
+                <div className="mt-7 flex flex-col gap-2.5 sm:mt-10 sm:flex-row sm:gap-3">
+
+                  {/* View Projects */}
+
+                  <Link
+                    to="/projects"
+                    className="group inline-flex h-12 items-center justify-center gap-3 rounded-full bg-white px-7 text-sm font-medium text-[#070809] transition-all duration-300 hover:bg-[#DDE4FF] hover:shadow-[0_0_35px_rgba(108,140,255,0.15)]"
+                  >
+
+                    View Projects
+
+                    <FaArrowUpRightFromSquare
+                      size={12}
+                      className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+
+                  </Link>
+
+
+                  {/* Resume */}
+
+                  <a
+                    href="/Rohan_Fsate_CV.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-12 items-center justify-center rounded-full border border-[#282C32] bg-[#0C0E11]/70 px-7 text-sm font-medium text-[#DDE1E7] transition-all duration-300 hover:border-[#4B515B] hover:bg-[#12151A]"
+                  >
+
+                    Download Resume
+
+                  </a>
+
+                </div>
+
+
+                {/* =================================================
+                    SOCIAL
+                ================================================= */}
+
+                <div className="mt-7 flex items-center gap-2 sm:mt-9">
+
+                  {/* GitHub */}
+
+                  {profile?.github && (
+                    <a
+                      href={profile.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="GitHub"
+                      className="group rounded-full border border-[#20242A] p-3 text-[#7E8691] transition-all duration-300 hover:border-[#4B515B] hover:bg-[#111419] hover:text-white"
+                    >
+
+                      <FaGithub
+                        size={16}
+                        className="transition-transform duration-300 group-hover:scale-105"
+                      />
+
+                    </a>
+                  )}
+
+
+                  {/* LinkedIn */}
+
+                  {profile?.linkedin && (
+                    <a
+                      href={profile.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="LinkedIn"
+                      className="group rounded-full border border-[#20242A] p-3 text-[#7E8691] transition-all duration-300 hover:border-[#4B515B] hover:bg-[#111419] hover:text-white"
+                    >
+
+                      <FaLinkedin
+                        size={16}
+                        className="transition-transform duration-300 group-hover:scale-105"
+                      />
+
+                    </a>
+                  )}
+
+
+                  {/* Email */}
+
+                  {profile?.email && (
+                    <a
+                      href={`mailto:${profile.email}`}
+                      aria-label="Email"
+                      className="group rounded-full border border-[#20242A] p-3 text-[#7E8691] transition-all duration-300 hover:border-[#4B515B] hover:bg-[#111419] hover:text-white"
+                    >
+
+                      <FaEnvelope
+                        size={16}
+                        className="transition-transform duration-300 group-hover:scale-105"
+                      />
+
+                    </a>
+                  )}
+
+                </div>
 
               </div>
 
             </div>
 
-            {/* RIGHT IMAGE */}
-            <div className="flex justify-center order-1 md:order-2">
 
-              <div className="relative">
+            {/* =================================================
+                SCROLL INDICATOR
+            ================================================= */}
 
-                {/* GLOW */}
-                <div className="absolute inset-0 bg-blue-500/20 blur-[100px] rounded-full"></div>
+            <div className="mt-16 hidden items-center gap-4 text-[10px] uppercase tracking-[0.25em] text-[#555C66] sm:flex">
 
-                <img
-                  src="../Rohanfasate.avif"
-                  alt={`${profile?.name || "Rohan Fasate"} - ${profile?.title || "MERN Stack Developer"
-                    }`}
-                  className="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-96 lg:h-96 rounded-full object-cover border-4 border-gray-700 shadow-2xl"
-                />
+              <span className="h-px w-10 bg-[#30343A]" />
 
-              </div>
+              Scroll to explore
 
             </div>
 
           </div>
+
         </section>
 
 
+        {/* =====================================================
+            GITHUB ACTIVITY
+        ===================================================== */}
 
-        {/* github activity section */}
+        <section className="relative border-t border-[#171A1F] py-20 sm:py-28">
 
-        <section className="bg-transparent text-white py-10 sm:py-16 lg:py-20">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
 
-            {/* HEADER */}
-            <div className="text-center mb-8">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold">
-                GitHub <span className="text-blue-500">Activity</span>
-              </h2>
-              <p className="text-gray-400 mt-2 text-sm sm:text-base">
-                Year-wise contribution analytics
-              </p>
-            </div>
 
-            {/* STATS */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+            {/* Section Heading */}
 
-              <div className="bg-gray-900 p-4 sm:p-6 rounded-xl border border-gray-800">
-                <p className="text-gray-400 text-sm">Repositories</p>
-                <h3 className="text-2xl sm:text-3xl font-bold text-blue-400 mt-2">
-                  {repos}
-                </h3>
+            <div className="mb-10 flex flex-col gap-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
+
+              <div>
+
+                <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.3em] text-[#6C8CFF]">
+                  02 / Activity
+                </p>
+
+                <h2 className="text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl">
+                  GitHub Activity
+                </h2>
+
+                <p className="mt-3 text-sm text-[#6F7782] sm:text-base">
+                  A look at my open-source activity and consistency.
+                </p>
+
               </div>
 
-              <div className="bg-gray-900 p-4 sm:p-6 rounded-xl border border-gray-800">
-                <p className="text-gray-400 text-sm">Selected Year</p>
-                <h3 className="text-2xl sm:text-3xl font-bold text-blue-400 mt-2">
-                  {thisYearContrib}
-                </h3>
-              </div>
 
-              <div className="bg-gray-900 p-4 sm:p-6 rounded-xl border border-gray-800">
-                <p className="text-gray-400 text-sm">Total</p>
-                <h3 className="text-2xl sm:text-3xl font-bold text-blue-400 mt-2">
-                  {totalContrib}
-                </h3>
-              </div>
+              {/* GitHub Profile */}
 
-            </div>
-
-            {/* GRAPH */}
-            <div className="mt-10 bg-gray-900 border border-gray-800 rounded-xl p-4 sm:p-6">
-
-              {/* HEADER */}
-              <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-4">
-
-                <h3 className="text-sm sm:text-lg font-semibold text-center sm:text-left">
-                  Contribution Graph ({selectedYear})
-                </h3>
-
-                {/* DROPDOWN */}
-                <div className="relative">
-
-                  <button
-                    onClick={() => setYearOpen(!yearOpen)}
-                    className="px-4 py-2 bg-blue-500 rounded-lg text-sm flex items-center gap-2"
-                  >
-                    {selectedYear}
-                    <span className={`transition ${yearOpen ? "rotate-180" : ""}`}>
-                      ▼
-                    </span>
-                  </button>
-
-                  {yearOpen && (
-                    <>
-                      <div
-                        className="fixed inset-0"
-                        onClick={() => setYearOpen(false)}
-                      />
-
-                      <div className="absolute right-0 mt-2 w-28 bg-gray-900 border border-gray-700 rounded-lg shadow-lg z-50">
-
-                        {years.map((year) => (
-                          <button
-                            key={year}
-                            onClick={() => handleYearChange(year)}
-                            className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-800 ${selectedYear === year
-                              ? "text-blue-400"
-                              : "text-gray-300"
-                              }`}
-                          >
-                            {year}
-                          </button>
-                        ))}
-
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {/* GRAPH (FULL RESPONSIVE FIX) */}
-              {loading ? (
-                <div className="h-24 flex items-center justify-center text-gray-400">
-                  Loading...
-                </div>
-              ) : (
-                <div className="flex justify-center w-full overflow-hidden">
-
-                  <ActivityCalendar
-                    data={contribData}
-                    blockSize={blockSize}
-                    blockMargin={2}
-                    fontSize={12}
-                    colorScheme="dark"
-                    theme={{
-                      dark: [
-                        "#161b22",
-                        "#0e4429",
-                        "#006d32",
-                        "#26a641",
-                        "#39d353",
-                      ],
-                    }}
-                  />
-
-                </div>
-              )}
-            </div>
-
-            {/* CTA */}
-            <div className="flex justify-center mt-8 mb-12">
               <a
                 href={`https://github.com/${username}`}
                 target="_blank"
-                className="px-6 py-3 bg-blue-500 rounded-xl font-medium hover:bg-blue-600 transition"
+                rel="noopener noreferrer"
+                className="group inline-flex w-fit items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[#AEB4BE] transition-colors hover:text-white"
               >
-                View GitHub Profile
+
+                View profile
+
+                <FaArrowUpRightFromSquare
+                  size={10}
+                  className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+
               </a>
+
+            </div>
+
+
+            {/* =================================================
+                STATS
+            ================================================= */}
+
+            <div className="grid border-y border-[#20242A] sm:grid-cols-3">
+
+
+              {/* Repositories */}
+
+              <div className="border-b border-[#20242A] px-5 py-6 sm:border-b-0 sm:border-r sm:px-7 sm:py-7">
+
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#626A75]">
+                  Repositories
+                </p>
+
+                <p className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-white">
+                  {repos}
+                </p>
+
+              </div>
+
+
+              {/* Selected Year */}
+
+              <div className="border-b border-[#20242A] px-5 py-6 sm:border-b-0 sm:border-r sm:px-7 sm:py-7">
+
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#626A75]">
+                  {selectedYear || "Selected Year"}
+                </p>
+
+                <p className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-white">
+                  {thisYearContrib}
+                </p>
+
+                <p className="mt-1 text-xs text-[#555C66]">
+                  contributions
+                </p>
+
+              </div>
+
+
+              {/* Total */}
+
+              <div className="px-5 py-6 sm:px-7 sm:py-7">
+
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#626A75]">
+                  Total Activity
+                </p>
+
+                <p className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-white">
+                  {totalContrib}
+                </p>
+
+                <p className="mt-1 text-xs text-[#555C66]">
+                  contributions
+                </p>
+
+              </div>
+
+            </div>
+
+
+            {/* =================================================
+                CONTRIBUTION GRAPH
+            ================================================= */}
+
+            <div className="mt-8 overflow-hidden rounded-2xl border border-[#20242A] bg-[#0B0D10] sm:mt-10">
+
+
+              {/* Calendar Header */}
+
+              <div className="flex flex-col gap-5 border-b border-[#20242A] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+
+                <div>
+
+                  <p className="text-sm font-medium text-white">
+                    Contribution activity
+                  </p>
+
+                  <p className="mt-1 text-xs text-[#626A75]">
+                    Daily GitHub contributions
+                  </p>
+
+                </div>
+
+
+                {/* Year Selector */}
+
+                <div className="relative">
+
+                  <button
+                    onClick={() =>
+                      setYearOpen(!yearOpen)
+                    }
+                    className="flex min-w-[105px] items-center justify-between gap-4 rounded-lg border border-[#292E35] bg-[#111419] px-3.5 py-2 text-xs font-medium text-[#D7DBE1] transition-colors hover:border-[#444A53]"
+                  >
+
+                    {selectedYear}
+
+                    <span
+                      className={`text-[#6C8CFF] transition-transform duration-200 ${
+                        yearOpen
+                          ? "rotate-180"
+                          : ""
+                      }`}
+                    >
+                      ▼
+                    </span>
+
+                  </button>
+
+
+                  {yearOpen && (
+                    <>
+
+                      {/* Outside Click */}
+
+                      <div
+                        className="fixed inset-0 z-40"
+                        onClick={() =>
+                          setYearOpen(false)
+                        }
+                      />
+
+
+                      {/* Dropdown */}
+
+                      <div className="absolute right-0 z-50 mt-2 max-h-56 w-32 overflow-y-auto rounded-xl border border-[#292E35] bg-[#101318] p-1 shadow-2xl">
+
+                        {years.map((year) => (
+
+                          <button
+                            key={year}
+                            onClick={() =>
+                              handleYearChange(year)
+                            }
+                            className={`w-full rounded-lg px-3 py-2 text-left text-xs transition-colors ${
+                              selectedYear === year
+                                ? "bg-[#1A2030] text-[#8CA6FF]"
+                                : "text-[#9AA1AC] hover:bg-[#171A1F] hover:text-white"
+                            }`}
+                          >
+
+                            {year}
+
+                          </button>
+
+                        ))}
+
+                      </div>
+
+                    </>
+                  )}
+
+                </div>
+
+              </div>
+
+
+              {/* Calendar */}
+
+              <div className="px-2 py-7 sm:px-6 sm:py-8 lg:px-8">
+
+                {loading ? (
+
+                  <div className="flex h-28 items-center justify-center">
+
+                    <div className="flex items-center gap-3 text-xs text-[#626A75]">
+
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#6C8CFF]" />
+
+                      Loading activity...
+
+                    </div>
+
+                  </div>
+
+                ) : (
+
+                  <div className="flex w-full justify-center overflow-x-auto overflow-y-hidden pb-2">
+
+                    <ActivityCalendar
+                      data={contribData}
+                      blockSize={blockSize}
+                      blockMargin={2}
+                      fontSize={11}
+                      colorScheme="dark"
+                      theme={{
+                        dark: [
+                          "#15181D",
+                          "#17254A",
+                          "#263E78",
+                          "#3E61B5",
+                          "#6C8CFF",
+                        ],
+                      }}
+                    />
+
+                  </div>
+
+                )}
+
+              </div>
+
+            </div>
+
+
+            {/* =================================================
+                BOTTOM CTA
+            ================================================= */}
+
+            <div className="mt-8 flex flex-col items-start justify-between gap-5 border-t border-[#20242A] pt-7 sm:mt-10 sm:flex-row sm:items-center">
+
+              <p className="text-xs text-[#626A75]">
+                More projects and experiments available on GitHub.
+              </p>
+
+              <a
+                href={`https://github.com/${username}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-2 rounded-full border border-[#292E35] px-5 py-2.5 text-xs font-medium text-[#D5D9DF] transition-all duration-300 hover:border-[#505762] hover:bg-[#12151A] hover:text-white"
+              >
+
+                GitHub Profile
+
+                <FaArrowUpRightFromSquare
+                  size={10}
+                  className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+
+              </a>
+
             </div>
 
           </div>
+
         </section>
 
 
-      </div>
+        {/* =====================================================
+            CLOSING STRIP
+        ===================================================== */}
+
+        <section className="border-t border-[#171A1F]">
+
+          <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-12 sm:px-8 sm:py-14 lg:flex-row lg:items-center lg:justify-between lg:px-10">
+
+            <div>
+
+              <p className="text-[10px] uppercase tracking-[0.3em] text-[#626A75]">
+                {profileName}
+              </p>
+
+              <p className="mt-2 text-sm text-[#858C97]">
+                Full-Stack Developer · Builder · Problem Solver
+              </p>
+
+            </div>
+
+
+            {/* Footer Navigation */}
+
+            <div className="flex items-center gap-5 text-xs text-[#626A75] sm:gap-6">
+
+              <Link
+                to="/projects"
+                className="transition-colors hover:text-white"
+              >
+                Projects
+              </Link>
+
+              <Link
+                to="/about"
+                className="transition-colors hover:text-white"
+              >
+                About
+              </Link>
+
+              <Link
+                to="/contact"
+                className="transition-colors hover:text-white"
+              >
+                Contact
+              </Link>
+
+            </div>
+
+          </div>
+
+        </section>
+
+      </main>
     </>
   );
 }

@@ -5,222 +5,354 @@ export default function AnimatedBackground() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-    let animId;
-    let W, H;
+    if (!canvas) return;
 
-    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-    const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+    const ctx = canvas.getContext("2d", {
+      alpha: false,
+    });
 
-    // ── Resize ──────────────────────────────────────────────────
+    let animationId;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    // ------------------------------------------------------------
+    // CONFIGURATION
+    // ------------------------------------------------------------
+
+    const GRID_SIZE = 70;
+    const PARTICLE_COUNT = 45;
+
+    // ------------------------------------------------------------
+    // PARTICLES
+    // Very subtle floating points
+    // ------------------------------------------------------------
+
+    const particles = Array.from(
+      { length: PARTICLE_COUNT },
+      () => ({
+        x: Math.random(),
+        y: Math.random(),
+        size: 0.5 + Math.random() * 0.8,
+        speedX: (Math.random() - 0.5) * 0.00008,
+        speedY: (Math.random() - 0.5) * 0.00006,
+        phase: Math.random() * Math.PI * 2,
+        phaseSpeed: 0.003 + Math.random() * 0.004,
+      })
+    );
+
+    // ------------------------------------------------------------
+    // RESIZE
+    // ------------------------------------------------------------
+
     const resize = () => {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      width = window.innerWidth;
+      height = window.innerHeight;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
+
     resize();
+
     window.addEventListener("resize", resize);
 
-    // ── Warp star field ──────────────────────────────────────────
-    const STAR_COUNT = 260;
-    const stars = Array.from({ length: STAR_COUNT }, () => ({
-      x: (Math.random() - 0.5) * 2000,
-      y: (Math.random() - 0.5) * 2000,
-      z: Math.random() * 2000,
-      pz: 0,
-    }));
+    // ------------------------------------------------------------
+    // DRAW GRID
+    // ------------------------------------------------------------
 
-    // ── Nebula blobs ─────────────────────────────────────────────
-    const nebulas = [
-      { x: 0.12, y: 0.18, r: 380, hue: 220, alpha: 0.13, phase: 0,    speed: 0.00035, driftX:  0.00008, driftY:  0.00005 },
-      { x: 0.85, y: 0.08, r: 320, hue: 195, alpha: 0.10, phase: 1.2,  speed: 0.00028, driftX: -0.00010, driftY:  0.00007 },
-      { x: 0.50, y: 0.85, r: 440, hue: 255, alpha: 0.09, phase: 2.5,  speed: 0.00022, driftX:  0.00006, driftY: -0.00009 },
-      { x: 0.75, y: 0.60, r: 280, hue: 180, alpha: 0.07, phase: 0.8,  speed: 0.00040, driftX: -0.00007, driftY:  0.00006 },
-      { x: 0.25, y: 0.70, r: 300, hue: 240, alpha: 0.08, phase: 3.1,  speed: 0.00031, driftX:  0.00009, driftY: -0.00005 },
-    ];
+    const drawGrid = () => {
+      const offsetX = 0;
+      const offsetY = 0;
 
-    // ── Shooting stars ───────────────────────────────────────────
-    let shooters = [];
-    const spawnShooter = () => {
-      shooters.push({
-        x:     Math.random() * W * 0.75,
-        y:     Math.random() * H * 0.45,
-        vx:    7  + Math.random() * 9,
-        vy:    3  + Math.random() * 5,
-        len:   150 + Math.random() * 150,
-        life:  1,
-        decay: 0.016 + Math.random() * 0.012,
-        width: 1.5 + Math.random() * 0.8,
+      ctx.save();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.025)";
+      ctx.lineWidth = 1;
+
+      // Vertical lines
+      for (
+        let x = offsetX;
+        x <= width;
+        x += GRID_SIZE
+      ) {
+        ctx.beginPath();
+        ctx.moveTo(Math.round(x) + 0.5, 0);
+        ctx.lineTo(Math.round(x) + 0.5, height);
+        ctx.stroke();
+      }
+
+      // Horizontal lines
+      for (
+        let y = offsetY;
+        y <= height;
+        y += GRID_SIZE
+      ) {
+        ctx.beginPath();
+        ctx.moveTo(0, Math.round(y) + 0.5);
+        ctx.lineTo(width, Math.round(y) + 0.5);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    };
+
+    // ------------------------------------------------------------
+    // RADIAL LIGHT
+    // ------------------------------------------------------------
+
+    const drawAmbientLight = () => {
+      // Main subtle blue glow
+      const glow = ctx.createRadialGradient(
+        width * 0.72,
+        height * 0.18,
+        0,
+        width * 0.72,
+        height * 0.18,
+        Math.min(width, height) * 0.65
+      );
+
+      glow.addColorStop(
+        0,
+        "rgba(91, 124, 255, 0.075)"
+      );
+
+      glow.addColorStop(
+        0.35,
+        "rgba(91, 124, 255, 0.035)"
+      );
+
+      glow.addColorStop(
+        1,
+        "rgba(91, 124, 255, 0)"
+      );
+
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      // Secondary ambient glow
+      const secondary = ctx.createRadialGradient(
+        width * 0.15,
+        height * 0.72,
+        0,
+        width * 0.15,
+        height * 0.72,
+        Math.min(width, height) * 0.5
+      );
+
+      secondary.addColorStop(
+        0,
+        "rgba(108, 140, 255, 0.035)"
+      );
+
+      secondary.addColorStop(
+        1,
+        "rgba(108, 140, 255, 0)"
+      );
+
+      ctx.fillStyle = secondary;
+      ctx.fillRect(0, 0, width, height);
+    };
+
+    // ------------------------------------------------------------
+    // CENTER RADIAL FOCUS
+    // Gives the page depth without looking futuristic
+    // ------------------------------------------------------------
+
+    const drawCenterFocus = () => {
+      const centerX = width * 0.5;
+      const centerY = height * 0.35;
+
+      const gradient = ctx.createRadialGradient(
+        centerX,
+        centerY,
+        0,
+        centerX,
+        centerY,
+        Math.max(width, height) * 0.65
+      );
+
+      gradient.addColorStop(
+        0,
+        "rgba(255, 255, 255, 0.012)"
+      );
+
+      gradient.addColorStop(
+        0.45,
+        "rgba(255, 255, 255, 0.006)"
+      );
+
+      gradient.addColorStop(
+        1,
+        "rgba(255, 255, 255, 0)"
+      );
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+    };
+
+    // ------------------------------------------------------------
+    // PARTICLES
+    // ------------------------------------------------------------
+
+    const drawParticles = () => {
+      particles.forEach((particle) => {
+        particle.x += particle.speedX;
+        particle.y += particle.speedY;
+        particle.phase += particle.phaseSpeed;
+
+        // Wrap around screen
+        if (particle.x < -0.02) particle.x = 1.02;
+        if (particle.x > 1.02) particle.x = -0.02;
+
+        if (particle.y < -0.02) particle.y = 1.02;
+        if (particle.y > 1.02) particle.y = -0.02;
+
+        const x = particle.x * width;
+        const y = particle.y * height;
+
+        // Very subtle breathing effect
+        const alpha =
+          0.10 +
+          (Math.sin(particle.phase) * 0.5 + 0.5) *
+          0.14;
+
+        ctx.beginPath();
+
+        ctx.fillStyle = `rgba(150, 170, 220, ${alpha})`;
+
+        ctx.arc(
+          x,
+          y,
+          particle.size,
+          0,
+          Math.PI * 2
+        );
+
+        ctx.fill();
       });
     };
-    const shootInterval = setInterval(spawnShooter, 2600);
-    // spawn one immediately
-    setTimeout(spawnShooter, 800);
 
-    // ── Static twinkle stars (drawn once, fade via alpha) ────────
-    const TWINKLE_COUNT = 120;
-    const twinkles = Array.from({ length: TWINKLE_COUNT }, () => ({
-      x:     Math.random() * 9999, // will be scaled in draw
-      y:     Math.random() * 9999,
-      size:  0.5 + Math.random() * 1.6,
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.005 + Math.random() * 0.015,
-      baseAlpha: 0.2 + Math.random() * 0.6,
-    }));
+    // ------------------------------------------------------------
+    // HORIZONTAL ACCENT LINE
+    // Extremely subtle technical detail
+    // ------------------------------------------------------------
 
-    // ── Draw ─────────────────────────────────────────────────────
-    const draw = () => {
-      ctx.clearRect(0, 0, W, H);
+    const drawAccentLine = (time) => {
+      const y = height * 0.52;
 
-      // Base black-blue
-      ctx.fillStyle = "#020617";
-      ctx.fillRect(0, 0, W, H);
+      const movement =
+        ((time * 0.015) % (width + 300)) - 150;
 
-      // ── Nebulas ──
-      nebulas.forEach((n) => {
-        n.phase += n.speed;
-        n.x += n.driftX;
-        n.y += n.driftY;
-        if (n.x < -0.15 || n.x > 1.15) n.driftX *= -1;
-        if (n.y < -0.15 || n.y > 1.15) n.driftY *= -1;
+      const gradient = ctx.createLinearGradient(
+        movement - 180,
+        y,
+        movement + 180,
+        y
+      );
 
-        const pulse = Math.sin(n.phase) * 0.03;
-        const radius = n.r * (1 + pulse);
-        const nx = n.x * W, ny = n.y * H;
+      gradient.addColorStop(
+        0,
+        "rgba(108, 140, 255, 0)"
+      );
 
-        const grd = ctx.createRadialGradient(nx, ny, 0, nx, ny, radius);
-        grd.addColorStop(0,   `hsla(${n.hue},80%,60%,${n.alpha + pulse * 0.03})`);
-        grd.addColorStop(0.45,`hsla(${n.hue + 15},70%,45%,${n.alpha * 0.55})`);
-        grd.addColorStop(1,   "transparent");
+      gradient.addColorStop(
+        0.5,
+        "rgba(108, 140, 255, 0.025)"
+      );
 
-        ctx.fillStyle = grd;
-        ctx.beginPath();
-        ctx.arc(nx, ny, radius, 0, Math.PI * 2);
-        ctx.fill();
-      });
+      gradient.addColorStop(
+        1,
+        "rgba(108, 140, 255, 0)"
+      );
 
-      // ── Twinkle stars ──
-      twinkles.forEach((s) => {
-        s.phase += s.speed;
-        const alpha = s.baseAlpha * (0.4 + 0.6 * (Math.sin(s.phase) * 0.5 + 0.5));
-        const sx = (s.x / 9999) * W;
-        const sy = (s.y / 9999) * H;
-        ctx.beginPath();
-        ctx.fillStyle = `rgba(210,235,255,${alpha})`;
-        ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
-        ctx.fill();
-        // tiny glow on larger ones
-        if (s.size > 1.4) {
-          const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, s.size * 3.5);
-          g.addColorStop(0, `rgba(180,220,255,${alpha * 0.4})`);
-          g.addColorStop(1, "transparent");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(sx, sy, s.size * 3.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      });
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 1;
 
-      // ── Warp star streaks ──
-      const cx = W / 2, cy = H / 2;
-      const warpSpeed = 2.5;
-      stars.forEach((s) => {
-        s.pz = s.z;
-        s.z -= warpSpeed;
-        if (s.z <= 1) {
-          s.x  = (Math.random() - 0.5) * 2000;
-          s.y  = (Math.random() - 0.5) * 2000;
-          s.z  = 1800 + Math.random() * 200;
-          s.pz = s.z;
-          return;
-        }
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    };
 
-        const sx  = (s.x / s.z)  * W + cx;
-        const sy  = (s.y / s.z)  * H + cy;
-        const spx = (s.x / s.pz) * W + cx;
-        const spy = (s.y / s.pz) * H + cy;
+    // ------------------------------------------------------------
+    // VIGNETTE
+    // ------------------------------------------------------------
 
-        // skip if off-screen
-        if (sx < 0 || sx > W || sy < 0 || sy > H) return;
+    const drawVignette = () => {
+      const gradient = ctx.createRadialGradient(
+        width / 2,
+        height / 2,
+        height * 0.2,
+        width / 2,
+        height / 2,
+        Math.max(width, height) * 0.8
+      );
 
-        const progress = clamp(1 - s.z / 2000, 0, 1);
-        const alpha    = progress * 0.7;
-        const size     = Math.max(0.3, progress * 2.2);
+      gradient.addColorStop(
+        0,
+        "rgba(7, 8, 9, 0)"
+      );
 
-        // streak
-        ctx.beginPath();
-        ctx.strokeStyle = `rgba(${Math.round(lerp(140,255,progress))},${Math.round(lerp(190,245,progress))},255,${alpha})`;
-        ctx.lineWidth = size * 0.55;
-        ctx.moveTo(spx, spy);
-        ctx.lineTo(sx, sy);
-        ctx.stroke();
+      gradient.addColorStop(
+        0.65,
+        "rgba(7, 8, 9, 0.04)"
+      );
 
-        // leading dot
-        ctx.beginPath();
-        ctx.fillStyle = `rgba(220,240,255,${alpha * 1.2})`;
-        ctx.arc(sx, sy, size * 0.45, 0, Math.PI * 2);
-        ctx.fill();
-      });
+      gradient.addColorStop(
+        1,
+        "rgba(7, 8, 9, 0.35)"
+      );
 
-      // ── Shooting stars ──
-      shooters = shooters.filter((s) => s.life > 0);
-      shooters.forEach((s) => {
-        s.x    += s.vx;
-        s.y    += s.vy;
-        s.life -= s.decay;
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+    };
 
-        const dist = s.len;
-        const tx = s.x - (s.vx / Math.hypot(s.vx, s.vy)) * dist;
-        const ty = s.y - (s.vy / Math.hypot(s.vx, s.vy)) * dist;
+    // ------------------------------------------------------------
+    // MAIN ANIMATION
+    // ------------------------------------------------------------
 
-        const grd = ctx.createLinearGradient(tx, ty, s.x, s.y);
-        grd.addColorStop(0,    "transparent");
-        grd.addColorStop(0.55, `rgba(103,232,249,${s.life * 0.45})`);
-        grd.addColorStop(0.85, `rgba(186,230,253,${s.life * 0.75})`);
-        grd.addColorStop(1,    `rgba(255,255,255,${s.life})`);
+    const draw = (time = 0) => {
+      // Obsidian base
+      ctx.fillStyle = "#070809";
+      ctx.fillRect(0, 0, width, height);
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.strokeStyle = grd;
-        ctx.lineWidth = s.width * s.life;
-        ctx.lineCap = "round";
-        ctx.moveTo(tx, ty);
-        ctx.lineTo(s.x, s.y);
-        ctx.stroke();
-        ctx.restore();
+      // Ambient lighting
+      drawAmbientLight();
 
-        // head glow
-        const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 9);
-        glow.addColorStop(0, `rgba(240,250,255,${s.life * 0.85})`);
-        glow.addColorStop(0.5, `rgba(103,232,249,${s.life * 0.3})`);
-        glow.addColorStop(1, "transparent");
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, 9, 0, Math.PI * 2);
-        ctx.fill();
-      });
+      // Technical grid
+      drawGrid();
 
-      // ── Vignette ──
-      const vig = ctx.createRadialGradient(W/2, H/2, H*0.28, W/2, H/2, H*0.9);
-      vig.addColorStop(0, "transparent");
-      vig.addColorStop(1, "rgba(2,6,23,0.78)");
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, W, H);
+      // Center depth
+      drawCenterFocus();
 
-      // Bottom fade
-      const bot = ctx.createLinearGradient(0, H * 0.55, 0, H);
-      bot.addColorStop(0, "transparent");
-      bot.addColorStop(1, "rgba(2,6,23,0.48)");
-      ctx.fillStyle = bot;
-      ctx.fillRect(0, 0, W, H);
+      // Floating particles
+      drawParticles();
 
-      animId = requestAnimationFrame(draw);
+      // Very subtle animated line
+      drawAccentLine(time);
+
+      // Edge vignette
+      drawVignette();
+
+      animationId = requestAnimationFrame(draw);
     };
 
     draw();
 
+    // ------------------------------------------------------------
+    // CLEANUP
+    // ------------------------------------------------------------
+
     return () => {
-      cancelAnimationFrame(animId);
-      clearInterval(shootInterval);
+      cancelAnimationFrame(animationId);
       window.removeEventListener("resize", resize);
     };
   }, []);
@@ -228,13 +360,14 @@ export default function AnimatedBackground() {
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       style={{
         position: "fixed",
         inset: 0,
-        zIndex: -10,
-        display: "block",
         width: "100%",
         height: "100%",
+        display: "block",
+        zIndex: -10,
         pointerEvents: "none",
       }}
     />
